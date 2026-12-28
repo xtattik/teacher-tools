@@ -34,4 +34,12 @@ for (const mode of ['extension', 'streamed', 'mixed']) for (const n of [2, 3, 4]
 }
 // With only one possible answer, it says so.
 r = S.parse('name,avoid\nA,X\nB,X'); assert(S.mix(r.students, 2, 1, 'mixed', [['s0'], ['s1']]).same);
+// One class into groups: nobody lost, nobody left alone, and every code kept.
+const small = S.parse(fs.readFileSync(path.join(__dirname, '../../seating-planner/demo-class.csv'), 'utf8')); assert.strictEqual(small.students.length, 26); assert.strictEqual(small.notes.length, 0);
+for (const mode of ['extension', 'streamed', 'mixed']) for (let size = 3; size <= 6; size++) for (let total = 20; total <= 26; total++) for (let i = 0; i < 40; i++) {
+  const list = small.students.slice(0, total), n = S.sizes(total, 0, size).classes, m = S.mix(list, n, size, mode, null, null, true).classes, where = [mode, size, total, m.map(g => g.length)].join(' ');
+  assert.strictEqual(m.flat().length, total); assert(m.every(g => g.length > 1 && g.length <= size), where); assert.strictEqual(S.check(named(m), size).length, 0, where + JSON.stringify(S.check(named(m), size)));
+}
+// demo.js matches the two demo files.
+global.window = {}; require('../demo.js'); assert.strictEqual(window.DEMO_CSV, fs.readFileSync(path.join(__dirname, '../demo-students.csv'), 'utf8')); assert.strictEqual(window.DEMO_CLASS_CSV, fs.readFileSync(path.join(__dirname, '../../seating-planner/demo-class.csv'), 'utf8'));
 console.log('all passed');

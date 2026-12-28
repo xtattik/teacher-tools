@@ -4,8 +4,9 @@
 *.xls
 *.xlsx
 *backup*.json
-# The made-up demo list is the one exception.
+# The made-up demo lists are the only exceptions.
 !demo-students.csv
+!demo-class.csv
 
 node_modules/
 .wrangler/

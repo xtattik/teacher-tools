@@ -94,11 +94,14 @@
   const shuffle = (list, rand) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
   /* Returns a list of classes, each a list of students. mode: 'extension', 'streamed' or 'mixed'.
-     Without rand, ties go by name and by class number. With it (such as Math.random), they are random. */
-  function sort(students, n, max, mode, rand) {
+     Without rand, ties go by name and by class number. With it (such as Math.random), they are random.
+     Streaming fills each class to max before starting the next. With even, it stops at an even share
+     instead, so that the last small group isn't left with one student. */
+  function sort(students, n, max, mode, rand, even) {
     const built = buildUnits(students, max), units = rand ? shuffle(built, rand) : built, classes = Array.from({ length: n }, () => []), used = classes.map(() => new Set());
     const put = (u, i) => { classes[i].push(...u.students); u.avoid.forEach(c => used[i].add(c)); };
-    const fits = (u, i) => classes[i].length + u.students.length <= max && !overlap(u.avoid, used[i]);
+    const share = i => (even && mode === 'streamed' ? Math.min(max, Math.floor(students.length / n) + (i < students.length % n ? 1 : 0)) : max);
+    const fits = (u, i) => classes[i].length + u.students.length <= share(i) && !overlap(u.avoid, used[i]);
     const best = (u, extra) => {
       let at = 0, low = Infinity;
       for (const i of rand ? shuffle([...classes.keys()], rand) : classes.keys()) {
@@ -153,7 +156,7 @@
   /* Sorts with random ties. A random order can be an unlucky one, so this tries again until the result keeps
      avoid codes, class sizes, ability and pairs at least as well as the fixed sort does, or gives the best it found.
      before: the current classes as lists of ids. The answer is a different grouping if one turns up. */
-  function mix(students, n, max, mode, before, rand) {
+  function mix(students, n, max, mode, before, rand, even) {
     rand = rand || Math.random;
     const key = lists => lists.map(l => l.slice().sort().join()).sort().join('|'), old = before ? key(before) : '';
     // Lower is better, first number first.
@@ -163,10 +166,10 @@
       return [count('avoid'), count('size'), ability, count('pair')];
     };
     const compare = (a, b) => { const i = a.findIndex((v, k) => v !== b[k]); return i < 0 ? 0 : a[i] - b[i]; };
-    const goal = score(repair(sort(students, n, max, mode), max));
+    const goal = score(repair(sort(students, n, max, mode, null, even), max));
     let best = null;
     for (let t = 0; t < 60; t++) {
-      const classes = repair(sort(students, n, max, mode, rand), max), now = score(classes), same = key(classes.map(c => c.map(s => s.id))) === old;
+      const classes = repair(sort(students, n, max, mode, rand, even), max), now = score(classes), same = key(classes.map(c => c.map(s => s.id))) === old;
       if (!best || (best.same && !same && compare(now, goal) <= 0) || (best.same === same && compare(now, best.now) < 0)) best = { classes, now, same };
       if (!best.same && compare(best.now, goal) <= 0) break;
     }

@@ -1,6 +1,6 @@
 # Class Sorter
 
-Sorts a list of students into classes, in the browser. Open `index.html`, or press "Try the demo list".
+Sorts a year group into classes, or one class into small groups, in the browser. Open `index.html`, or press "Try the demo list".
 
 The list is a CSV (or cells pasted from a spreadsheet) with these headings. `demo-students.csv` is a made-up example.
 
@@ -13,4 +13,4 @@ The list is a CSV (or cells pasted from a spreadsheet) with these headings. `dem
 
 - `sort()` in `sorter.js` gives the same classes as the Python version (`class_sorter.py` in Student_Sorter). `repair()` then swaps students to clear avoid codes that the first pass couldn't keep. The page uses `mix()`, which does both with ties broken at random, so "Sort again" gives a new mix that keeps the codes and ability at least as well.
 - Tests: `node class-sorter/tests/sorter.test.js`
-- After changing `demo-students.csv`, run `node class-sorter/tests/build_preview.js` to refresh `demo.js`.
+- After changing `demo-students.csv` or `../seating-planner/demo-class.csv`, run `node class-sorter/tests/build_preview.js` to refresh `demo.js`.
