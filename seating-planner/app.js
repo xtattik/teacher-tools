@@ -7,7 +7,7 @@
   const main = $('#main'), dlg = $('#dlg');
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const TAG_COLOURS = ['#b45309', '#b3261e', '#a21caf', '#6d28d9', '#1d4ed8', '#0f766e', '#3f7d20', '#475569'];
-  const GENDERS = { F: 'Girl', M: 'Boy', X: 'Another' };
+  const GENDERS = { F: 'Female', M: 'Male', X: 'Another' };
   const LEVELS = { 1: '1 Needs most support', 2: '2', 3: '3 Middle', 4: '4', 5: '5 Strongest' };
 
   // ---------------------------------------------------------------- data
