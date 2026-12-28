@@ -1,0 +1,12 @@
+// Cloudflare Workers config: serves this folder as a static site (no build step).
+// The name must match the Worker's name in the Cloudflare dashboard.
+// Files listed in .assetsignore are not published.
+{
+  "name": "teacher-tools",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./"
+  },
+  // Lets Cloudflare build preview links for pull requests (npx wrangler preview).
+  "previews": {}
+}

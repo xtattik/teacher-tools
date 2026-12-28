@@ -1,0 +1,16 @@
+# Files Cloudflare should NOT publish (same format as .gitignore)
+.git
+.github
+.gitignore
+.gitattributes
+.assetsignore
+.wrangler
+wrangler.jsonc
+node_modules
+.env*
+.dev.vars*
+.DS_Store
+Thumbs.db
+.claude
+README.md
+tests/

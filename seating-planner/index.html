@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seating Planner</title>
+<meta name="description" content="Arrange your classroom, set who sits where, and shuffle a seating plan that keeps your rules. Everything stays on your computer.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Seating Planner</h1>
+  <div class="pickers">
+    <label>Class <select id="classPick"></select></label>
+    <label>Plan <select id="planPick"></select></label>
+    <button type="button" class="btn small" data-act="files">Classes, plans and backup</button>
+  </div>
+  <div class="right">
+    <button type="button" class="btn small" data-act="present">Show the class</button>
+    <button type="button" class="btn small" data-act="print">Print or save</button>
+  </div>
+  <nav class="tabs" aria-label="Views">
+    <button type="button" data-tab="seating">Seating</button>
+    <button type="button" data-tab="room">Room</button>
+    <button type="button" data-tab="students">Students and rules</button>
+    <button type="button" data-tab="roll">Roll and picker</button>
+  </nav>
+</header>
+<div id="notice"></div>
+<main id="main"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg"></dialog>
+<div id="present" hidden></div>
+<div id="printArea" aria-hidden="true"></div>
+<script src="engine.js"></script>
+<script src="draw.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

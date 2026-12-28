@@ -1,0 +1,13 @@
+# This repo is public. Keep student information out of it: class lists, backups and exports are never committed.
+*.csv
+*.tsv
+*.xls
+*.xlsx
+*backup*.json
+# The made-up demo list is the one exception.
+!demo-students.csv
+
+node_modules/
+.wrangler/
+.env*
+.dev.vars*
