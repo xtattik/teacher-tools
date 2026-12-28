@@ -1,6 +1,7 @@
 /*
   Class Sorter rules: sort() gives the same classes as class_sorter.py, and repair() then swaps
-  students to clear any avoid codes it couldn't keep.
+  students to clear any avoid codes it couldn't keep. mix() is what the page uses: both of those with
+  the free choices made at random, so that sorting again gives a new set of classes.
   No page code in here. Tests: node class-sorter/tests/sorter.test.js
 
   A student is {id, name, rating (1-5), avoid ("X1, X2"), pair ("A")}.
@@ -90,14 +91,17 @@
     return { classes: Math.max(2, Math.ceil(total / 25)), max: 25 };
   }
 
-  // Returns a list of classes, each a list of students. mode: 'extension', 'streamed' or 'mixed'.
-  function sort(students, n, max, mode) {
-    const units = buildUnits(students, max), classes = Array.from({ length: n }, () => []), used = classes.map(() => new Set());
+  const shuffle = (list, rand) => { const a = list.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  /* Returns a list of classes, each a list of students. mode: 'extension', 'streamed' or 'mixed'.
+     Without rand, ties go by name and by class number. With it (such as Math.random), they are random. */
+  function sort(students, n, max, mode, rand) {
+    const built = buildUnits(students, max), units = rand ? shuffle(built, rand) : built, classes = Array.from({ length: n }, () => []), used = classes.map(() => new Set());
     const put = (u, i) => { classes[i].push(...u.students); u.avoid.forEach(c => used[i].add(c)); };
     const fits = (u, i) => classes[i].length + u.students.length <= max && !overlap(u.avoid, used[i]);
     const best = (u, extra) => {
       let at = 0, low = Infinity;
-      for (let i = 0; i < n; i++) {
+      for (const i of rand ? shuffle([...classes.keys()], rand) : classes.keys()) {
         const score = Math.max(0, classes[i].length + u.students.length - max) * 1e6 + overlap(u.avoid, used[i]) * 1e4 + extra(i) + classes[i].length;
         if (score < low) { low = score; at = i; }
       }
@@ -108,7 +112,7 @@
     const freq = {};
     units.forEach(u => u.avoid.forEach(c => { freq[c] = (freq[c] || 0) + 1; }));
     const hard = u => Math.max(0, ...[...u.avoid].map(c => freq[c])), cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
-    const hardest = list => list.slice().sort((a, b) => hard(b) - hard(a) || cmp(a.pair || '\xff', b.pair || '\xff') || cmp(a.names, b.names));
+    const hardest = list => list.slice().sort((a, b) => hard(b) - hard(a) || (rand ? b.students.length - a.students.length : 0) || (rand ? 0 : cmp(a.pair || '\xff', b.pair || '\xff') || cmp(a.names, b.names)));
 
     if (mode === 'streamed') byAbility().forEach(u => { let i = 0; while (i < n && !fits(u, i)) i++; put(u, i < n ? i : best(u, k => k * 1000)); });
     else if (mode === 'mixed') hardest(units).forEach(u => put(u, best(u, () => 0)));
@@ -146,6 +150,29 @@
     return cs;
   }
 
+  /* Sorts with random ties. A random order can be an unlucky one, so this tries again until the result keeps
+     avoid codes, class sizes, ability and pairs at least as well as the fixed sort does, or gives the best it found.
+     before: the current classes as lists of ids. The answer is a different grouping if one turns up. */
+  function mix(students, n, max, mode, before, rand) {
+    rand = rand || Math.random;
+    const key = lists => lists.map(l => l.slice().sort().join()).sort().join('|'), old = before ? key(before) : '';
+    // Lower is better, first number first.
+    const score = cs => {
+      const issues = check(cs.map(students => ({ name: '', students })), max), count = t => issues.filter(i => i.type === t).length, total = c => c.reduce((t, s) => t + s.rating, 0);
+      const ability = mode === 'extension' ? -total(cs[0]) : mode === 'streamed' ? cs.reduce((t, c, i) => t + i * total(c), 0) : 0;
+      return [count('avoid'), count('size'), ability, count('pair')];
+    };
+    const compare = (a, b) => { const i = a.findIndex((v, k) => v !== b[k]); return i < 0 ? 0 : a[i] - b[i]; };
+    const goal = score(repair(sort(students, n, max, mode), max));
+    let best = null;
+    for (let t = 0; t < 60; t++) {
+      const classes = repair(sort(students, n, max, mode, rand), max), now = score(classes), same = key(classes.map(c => c.map(s => s.id))) === old;
+      if (!best || (best.same && !same && compare(now, goal) <= 0) || (best.same === same && compare(now, best.now) < 0)) best = { classes, now, same };
+      if (!best.same && compare(best.now, goal) <= 0) break;
+    }
+    return { classes: best.classes.map(c => c.sort((a, b) => a.name.localeCompare(b.name))), same: best.same };
+  }
+
   /* Check the classes as they stand, including after students are moved by hand.
      classes: [{name, students}]. Returns [{type, text, who: [ids]}]. */
   function check(classes, max) {
@@ -170,6 +197,6 @@
   const columnsCSV = classes => csv([classes.map(c => c.name)].concat(Array.from({ length: Math.max(0, ...classes.map(c => c.students.length)) }, (_, i) => classes.map(c => (c.students[i] ? c.students[i].name : '')))));
   const listCSV = classes => csv([['name', 'academic_rating', 'avoid', 'pair', 'class']].concat(classes.flatMap(c => c.students.map(s => [s.name, s.rating, s.avoid, s.pair, c.name]))));
 
-  root.Sorter = { parse, sizes, sort, repair, check, codes, columnsCSV, listCSV };
+  root.Sorter = { parse, sizes, sort, repair, mix, check, codes, columnsCSV, listCSV };
   if (typeof module !== 'undefined') module.exports = root.Sorter;
 })(typeof window !== 'undefined' ? window : globalThis);

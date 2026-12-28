@@ -25,14 +25,14 @@
       <details><summary>What the columns mean</summary><table><tr><th>Heading</th><th>What goes in it</th></tr><tr><td><code>name</code></td><td>The student’s name. The only column you must have. Separate <code>first_name</code> and <code>last_name</code> columns work too.</td></tr><tr><td><code>academic_rating</code></td><td>1 to 5, where 5 is the strongest. Blank counts as 3.</td></tr><tr><td><code>avoid</code></td><td>Students with the same code go in <strong>different</strong> classes. One student can have several, such as <code>X1, X2</code>.</td></tr><tr><td><code>pair</code></td><td>Students with the same letter go in the <strong>same</strong> class.</td></tr></table><p class="small muted" style="margin-top:6px">Leave avoid and pair blank for most students. In Excel, use File, Save As, CSV, or just copy the cells and paste them above.</p></details></section>
       <section class="box"><h2>2. How to sort</h2>${Object.keys(MODES).map(m => `<label class="mode"><input type="radio" name="mode" value="${m}"${st.mode === m ? ' checked' : ''}><span><strong>${MODES[m][0]}</strong><small>${MODES[m][1]}</small></span></label>`).join('')}
       <div class="row" style="flex-wrap:nowrap;margin-top:6px"><label class="field" style="flex:1"><span>Number of classes</span><input type="number" id="n" min="1" max="50" value="${esc(st.n)}" placeholder="Such as 4"></label><label class="field" style="flex:1"><span>Most in a class</span><input type="number" id="max" min="1" max="200" value="${esc(st.max)}" placeholder="Such as 28"></label></div>
-      <p class="small muted">Fill in one and the other is worked out. Avoid codes matter most, then ability, then pairs.</p>
+      <p class="small muted">Fill in one and the other is worked out. Avoid codes matter most, then ability, then pairs. Everything else is random, so sorting again gives a new mix.</p>
       <button type="button" class="btn main big" data-act="sort">${st.classes ? 'Sort again' : 'Sort into classes'}</button>${error ? `<div class="note bad" role="alert">${esc(error)}</div>` : ''}${canSave ? '' : '<div class="note warn">This browser isn’t letting the page save, so download your classes before you close it.</div>'}</section></div>`;
   }
   function results() {
     if (!st.classes) return '';
     const cs = full(), issues = S.check(cs, st.limit), bad = new Set(issues.flatMap(i => i.who));
     return `<section class="box"><div class="row between"><div><h2>3. Your classes</h2><p class="muted small">${st.students.length} students in ${cs.length} ${cs.length === 1 ? 'class' : 'classes'}. Drag a student to another class, or click them to move them or change their codes. Click a class name to rename it.</p></div>
-      <div class="row noprint"><button type="button" class="btn sm" data-act="undo"${undo.length ? '' : ' disabled'}>Undo</button><button type="button" class="btn sm" data-act="priv" aria-pressed="${!st.priv}">Names only</button><button type="button" class="btn sm" data-act="print">Print</button></div></div>
+      <div class="row noprint"><button type="button" class="btn sm main" data-act="sort">Sort again</button><button type="button" class="btn sm" data-act="undo"${undo.length ? '' : ' disabled'}>Undo</button><button type="button" class="btn sm" data-act="priv" aria-pressed="${!st.priv}">Names only</button><button type="button" class="btn sm" data-act="print">Print</button></div></div>
       ${issues.length ? `<div class="note warn"><strong>${issues.length} ${issues.length === 1 ? 'thing' : 'things'} to check</strong><ul>${issues.map(i => `<li>${esc(i.text)}</li>`).join('')}</ul></div>` : '<div class="note ok">Every avoid and pair code is kept, and no class is over the limit.</div>'}
       ${st.notes.length ? `<details><summary>${st.notes.length} ${st.notes.length === 1 ? 'note' : 'notes'} about your list</summary><ul>${st.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></details>` : ''}
       <div class="row noprint" style="margin-top:12px"><button type="button" class="btn main" data-act="savecols">Save class lists</button><button type="button" class="btn" data-act="savelist">Save everything</button><span class="small muted">Class lists have names only, one column for each class. “Everything” adds ratings and codes, and opens here again later.</span></div>
@@ -62,11 +62,13 @@
     if (error) return render();
     const z = S.sizes(p.students.length, Number(st.n) || 0, Number(st.max) || 0);
     if (z.classes > 50) { error = 'That makes ' + z.classes + ' classes. Allow more students in each class.'; return render(); }
+    const again = !!st.classes, mixed = S.mix(p.students, z.classes, z.max, st.mode, again ? st.classes.map(c => c.ids) : null);
     change(() => {
       const names = st.classes && st.classes.length === z.classes ? st.classes.map(c => c.name) : null;
       st.students = p.students; st.notes = p.notes; st.limit = z.max;
-      st.classes = S.repair(S.sort(p.students, z.classes, z.max, st.mode), z.max).map((c, i) => ({ name: names ? names[i] : 'Class ' + (i + 1), ids: c.map(s => s.id) }));
+      st.classes = mixed.classes.map((c, i) => ({ name: names ? names[i] : 'Class ' + (i + 1), ids: c.map(s => s.id) }));
     });
+    if (again) toast(mixed.same ? 'The codes and settings leave no other mix to try, so the classes are the same.' : 'New mix made. Undo brings back the last one.');
     $('.classes').closest('.box').scrollIntoView({ behavior: 'smooth' });
   }
   const move = (id, to) => change(() => { st.classes.forEach(c => { c.ids = c.ids.filter(x => x !== id); }); st.classes[to].ids.push(id); });

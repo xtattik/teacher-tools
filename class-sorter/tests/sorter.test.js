@@ -20,4 +20,18 @@ assert(/heading/.test(S.parse('Ana Lee\nBo Hu').error));
 // Two paired students who share an avoid code are separated.
 r = S.parse('name,avoid,pair\nA,X1,P\nB,X1,P\nC,,P\nD,,'); assert.strictEqual(S.check(named(S.sort(r.students, 2, 2, 'mixed')), 2).filter(i => i.type === 'avoid').length, 0);
 assert(S.listCSV([{ name: '=1+1', students: [{ name: 'A "B", C', rating: 1, avoid: '', pair: '' }] }]).includes('"A ""B"", C",1,,,\'=1+1'));
+// Sorting again gives a new mix, and is no worse than the fixed sort on codes, sizes or ability.
+for (const mode of ['extension', 'streamed', 'mixed']) for (const n of [2, 3, 4]) {
+  const max = S.sizes(60, n, 0).max, count = (cs, t) => S.check(named(cs), max).filter(i => i.type === t).length, fixed = S.repair(S.sort(demo.students, n, max, mode), max), top = cs => cs[0].reduce((t, s) => t + s.rating, 0);
+  let before = null;
+  for (let i = 0; i < 100; i++) {
+    const m = S.mix(demo.students, n, max, mode, before);
+    assert(!m.same, mode + n); before = m.classes.map(c => c.map(s => s.id));
+    assert.strictEqual(new Set(before.flat()).size, 60);
+    assert(count(m.classes, 'avoid') <= count(fixed, 'avoid') && !count(m.classes, 'size'), mode + n);
+    if (mode !== 'mixed') assert(top(m.classes) >= top(fixed), mode + n);
+  }
+}
+// With only one possible answer, it says so.
+r = S.parse('name,avoid\nA,X\nB,X'); assert(S.mix(r.students, 2, 1, 'mixed', [['s0'], ['s1']]).same);
 console.log('all passed');
