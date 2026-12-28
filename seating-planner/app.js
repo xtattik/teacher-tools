@@ -7,7 +7,7 @@
   const main = $('#main'), dlg = $('#dlg');
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const TAG_COLOURS = ['#b45309', '#b3261e', '#a21caf', '#6d28d9', '#1d4ed8', '#0f766e', '#3f7d20', '#475569'];
-  const GENDERS = { F: 'Girl', M: 'Boy', X: 'Another' };
+  const GENDERS = { F: 'Female', M: 'Male', X: 'Another' };
   const LEVELS = { 1: '1 Needs most support', 2: '2', 3: '3 Middle', 4: '4', 5: '5 Strongest' };
 
   // ---------------------------------------------------------------- data
@@ -327,10 +327,12 @@
     });
   }
   const PASTE = `<label class="field"><span>Class list</span><textarea id="lst" rows="9" placeholder="One student on each line, such as:&#10;Ana Lee&#10;Smith, Ben"></textarea></label>
-    <p class="muted small-text">You can paste names from a spreadsheet, or open a CSV file. Files from your marks database (class list) and Student Sorter work too, including levels, “avoid” and “pair”.</p><p style="margin-top:8px"><input type="file" id="lstFile" accept=".csv,.txt,.tsv" aria-label="Open a class list file"></p><p id="lstNote" class="small-text" style="margin-top:6px;font-weight:600"></p>`;
+    <p class="muted small-text">You can paste names from a spreadsheet, or open a CSV file. Files from your marks database (class list) and Student Sorter work too, including levels, “avoid” and “pair”.</p><p style="margin-top:8px"><input type="file" id="lstFile" accept=".csv,.txt,.tsv" aria-label="Open a class list file"></p><p class="small-text" style="margin-top:8px">Not sure what to put in the file? ${btn('demofill', 'Try the demo class', { c: 'small' })} ${btn('demofile', 'Save the demo file', { c: 'small' })}</p><p id="lstNote" class="small-text" style="margin-top:6px;font-weight:600"></p>`;
   function wirePaste() {
     const t = $('#lst'), note = () => { const r = E.parseList(t.value); $('#lstNote').textContent = r.students.length ? 'Found ' + r.students.length + ' students' + (r.rules.length ? ' and ' + r.rules.length + ' rules' : '') + ', starting with ' + E.fullName(r.students[0]) + '.' : ''; };
     t.oninput = note;
+    $('[data-act=demofill]', dlg).onclick = () => { t.value = window.DEMO_CLASS_CSV; note(); };
+    $('[data-act=demofile]', dlg).onclick = () => download('demo-class.csv', '\uFEFF' + window.DEMO_CLASS_CSV, 'text/csv');
     $('#lstFile').onchange = e => { const f = e.target.files[0]; if (f) f.text().then(x => { t.value = x; note(); }); };
   }
   function newClassDialog() {

@@ -12,6 +12,7 @@ Student data is kept only in the browser (`localStorage`). "Classes, plans and b
 
 Class lists can be pasted (one name on each line) or opened as CSV: the marks database's class list
 (`student_id, first_name, last_name, ...`) and Student Sorter files (`name, academic_rating, avoid, pair`) both work.
+`demo-class.csv` is a made-up class of 26 that shows every column. After changing it, run `tests/build_preview.js` to refresh `demo.js`.
 
 | File | What it does |
 | --- | --- |

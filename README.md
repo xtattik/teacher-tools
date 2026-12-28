@@ -5,6 +5,7 @@ Classroom tools for teachers, in plain HTML and JavaScript. No accounts, no serv
 | Folder | What it does |
 | --- | --- |
 | `seating-planner/` | Arrange a room, set seating rules and shuffle a plan. Also a roll and a student picker. |
+| `class-sorter/` | Sort a year group into classes, or a class into groups, with avoid and pair codes. Includes a demo list. |
 
 To try a tool, open its `index.html` in a browser.
 
