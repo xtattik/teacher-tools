@@ -3,14 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lesson Starter</title>
-<meta name="description" content="Pick a topic, add a few review questions from earlier units, and show 2 to 6 flip cards with worked solutions.">
+<title>Science Lesson Starter</title>
+<meta name="description" content="Pick a Stage 4 or Stage 5 science topic, add a few review questions from earlier units, and show 2 to 6 flip cards with worked solutions.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="setup">
-  <header><h1>Lesson Starter</h1><p>Pick what you are teaching now, add earlier units for review, and show the cards.</p></header>
+  <header><h1>Science Lesson Starter</h1><p>Pick what you are teaching now, add earlier units for review, and show the cards.</p></header>
   <main>
+    <div class="top"><div class="seg" id="stages" role="group" aria-label="Stage"></div><p>You can choose units from both stages.</p><button id="clear">Clear choices</button></div>
     <div id="units"></div>
     <section class="bar" aria-label="Your starter">
       <div class="field"><span id="nLabel">Cards</span><div class="seg" id="count" role="group" aria-labelledby="nLabel"></div></div>
@@ -26,6 +27,10 @@
 </div>
 <script src="engine.js"></script>
 <!-- Question banks: add a line here for each new file in banks/ -->
+<script src="banks/s4-biology.js"></script>
+<script src="banks/s4-chemistry.js"></script>
+<script src="banks/s4-physics.js"></script>
+<script src="banks/s4-earth-space.js"></script>
 <script src="banks/s5-biology.js"></script>
 <script src="banks/s5-chemistry.js"></script>
 <script src="banks/s5-physics.js"></script>

@@ -2,20 +2,25 @@
 (function () {
   'use strict';
   const L = window.STARTER, $ = id => document.getElementById(id), KEY = 'lesson-starter';
-  const SITES = { 5: 'https://stage-5-science-help.xtattik.workers.dev/' };
+  const SITES = { 4: 'https://stage-4-science-help.xtattik.workers.dev/', 5: 'https://stage-5-science-help.xtattik.workers.dev/' };
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
   // roles: unit id -> 'focus' or 'review'. seen: ids of cards shown lately, newest last.
   let state = { roles: {}, n: 4, review: 1, kinds: Object.keys(L.KINDS) }, seen = [], cards = [];
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.state) { Object.assign(state, s.state); seen = s.seen || []; } } catch (e) { /* storage is off: start fresh */ }
   for (const id of Object.keys(state.roles)) if (!L.units.some(u => u.id === id)) delete state.roles[id];
+  const STAGES = [...new Set(L.units.map(u => u.stage))].sort();
+  // Which stage the picker shows. Choices in the other stage are kept.
+  if (!STAGES.includes(state.stage)) { const u = L.units.find(x => state.roles[x.id]); state.stage = u ? u.stage : STAGES[0]; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ state, seen })); } catch (e) { /* the page still works */ } };
   const chosen = role => L.units.filter(u => state.roles[u.id] === role);
+  const mixed = () => new Set(L.units.filter(u => state.roles[u.id]).map(u => u.stage)).size > 1;
+  const name = u => (mixed() ? `Stage ${u.stage} ` : '') + esc(u.title);
 
   // --- Unit picker ---
   function drawUnits() {
-    const branches = L.BRANCHES.filter(b => L.units.some(u => u.branch === b));
-    $('units').innerHTML = branches.map(b => `<section class="branch ${b.toLowerCase().split(' ')[0]}"><h2>${b}</h2>` + L.units.filter(u => u.branch === b).map(u =>
+    const here = L.units.filter(u => u.stage === state.stage), branches = L.BRANCHES.filter(b => here.some(u => u.branch === b));
+    $('units').innerHTML = branches.map(b => `<section class="branch ${b.toLowerCase().split(' ')[0]}"><h2>${b}</h2>` + here.filter(u => u.branch === b).map(u =>
       `<div class="unit" data-unit="${u.id}"><div class="name">${esc(u.title)} <a href="${SITES[u.stage]}${u.page}" target="_blank" rel="noopener" aria-label="Open the Stage ${u.stage} notes on ${esc(u.title)}">notes</a></div><div class="seg">` +
       ['focus', 'review'].map(r => `<button data-role="${r}" aria-label="${r === 'focus' ? 'Focus' : 'Review'}: ${esc(u.title)}">${r === 'focus' ? 'Focus' : 'Review'}</button>`).join('') + '</div></div>').join('') + '</section>').join('');
   }
@@ -27,11 +32,13 @@
       const role = state.roles[el.dataset.unit]; el.dataset.on = role || '';
       el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.role === role));
     });
+    seg($('stages'), STAGES.map(v => { const n = L.units.filter(u => u.stage === v && state.roles[u.id]).length; return [v, `Stage ${v}` + (n ? ` <small>${n} chosen</small>` : '')]; }), v => v === state.stage);
+    $('clear').hidden = !focus.length && !review.length;
     seg($('count'), [2, 3, 4, 5, 6].map(v => [v, v]), v => v === state.n);
     $('reviewField').hidden = !(focus.length && review.length);
     seg($('reviewCount'), Array.from({ length: state.n - 1 }, (_, i) => [i + 1, i + 1]), v => v === s.review);
     seg($('kinds'), Object.entries(L.KINDS), v => state.kinds.includes(v));
-    const names = list => list.map(u => esc(u.title)).join(', '), part = (k, list) => `<b>${k}</b> from ${names(list)}`;
+    const names = list => list.map(name).join(', '), part = (k, list) => `<b>${k}</b> from ${names(list)}`;
     const none = [...focus, ...review].filter(u => !u.cards.some(c => state.kinds.includes(c.kind)));
     $('summary').innerHTML = !focus.length && !review.length ? 'Choose <b>Focus</b> on at least one unit to begin.'
       : [s.focus ? part(s.focus, focus) : '', s.review ? part(s.review, review) + ' (review)' : ''].filter(Boolean).join(', plus ') + '.' + (none.length ? ` ${names(none)} has none of these question types, so it will use the others.` : '');
@@ -46,12 +53,14 @@
   });
   // Redrawing the buttons drops keyboard focus, so put it back on the same choice.
   const onSeg = (id, act) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; act(b.dataset.v); refresh(); const same = $(id).querySelector(`[data-v="${b.dataset.v}"]`); if (same) same.focus(); });
+  onSeg('stages', v => { state.stage = +v; drawUnits(); });
+  $('clear').addEventListener('click', () => { state.roles = {}; refresh(); $('stages').querySelector('[aria-pressed=true]').focus(); });
   onSeg('count', v => { state.n = +v; });
   onSeg('reviewCount', v => { state.review = +v; });
   onSeg('kinds', v => { const k = state.kinds.includes(v) ? state.kinds.filter(x => x !== v) : [...state.kinds, v]; if (k.length) state.kinds = k; });
 
   // --- Card board ---
-  const face = (c, i, back) => `<div class="face ${back ? 'back' : 'front'}"${back ? ' aria-hidden="true"' : ''}><div class="tag"><b>${i + 1}</b> ${c.role === 'review' ? '<i>Review</i> ' : ''}${esc(c.unit.title)}</div><div class="fit"><div class="text">${back ? `<div class="asked">${c.q.replace(/<svg.*?<\/svg>/g, '')}</div>` + c.a.map(l => l.startsWith('<table') ? l : `<p>${l}</p>`).join('') : `<div class="q">${c.q}</div>`}</div></div></div>`;
+  const face = (c, i, back) => `<div class="face ${back ? 'back' : 'front'}"${back ? ' aria-hidden="true"' : ''}><div class="tag"><b>${i + 1}</b> ${c.role === 'review' ? '<i>Review</i> ' : ''}${name(c.unit)}</div><div class="fit"><div class="text">${back ? `<div class="asked">${c.q.replace(/<svg.*?<\/svg>/g, '')}</div>` + c.a.map(l => l.startsWith('<table') ? l : `<p>${l}</p>`).join('') : `<div class="q">${c.q}</div>`}</div></div></div>`;
   const cardHTML = (c, i) => `<div class="card ${c.unit.branch.toLowerCase().split(' ')[0]}" data-i="${i}"><div class="flip" role="button" tabindex="0" aria-pressed="false" aria-label="Card ${i + 1}">${face(c, i, false)}${face(c, i, true)}</div><button class="swap" aria-label="Swap card ${i + 1} for another question">Swap</button></div>`;
 
   // Finds the biggest text that fits each face.

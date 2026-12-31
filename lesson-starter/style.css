@@ -7,6 +7,7 @@ main { max-width: 1320px; margin: 0 auto; padding: 18px 20px 30px; }
 .biology { --c: #1d6b45; --t: #eaf5ee; } .chemistry { --c: #a8420f; --t: #fdf0e8; } .physics { --c: #1c5a9c; --t: #e9f1fb; } .earth { --c: #7a5510; --t: #faf3e2; }
 
 /* Unit picker */
+.top { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 12px; color: var(--muted); } #stages button { font-size: 1.1rem; padding: 7px 20px; color: var(--ink); } #stages button[aria-pressed=true] { color: #fff; } #stages small { font-weight: 400; } #clear { border: 0; background: none; color: var(--brand); text-decoration: underline; min-height: 38px; }
 #units { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; align-items: start; }
 .branch { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; } .branch h2 { background: var(--c); color: #fff; font-size: 1.1rem; padding: 8px 14px; }
 /* Three branches fill a row, so the fourth goes across the page with its units side by side */
