@@ -1,4 +1,4 @@
-# Lesson Starter
+# Science Lesson Starter
 
 A five to ten minute revision starter. Choose **Focus** for the unit you are teaching and **Review** for earlier ones, then show 2 to 6 cards. Click a card (or press its number) to flip it to a short worked solution.
 
@@ -7,7 +7,7 @@ A five to ten minute revision starter. Choose **Focus** for the unit you are tea
 
 ## Add or change questions
 
-Each file in `banks/` holds units. Edit one, or copy it for a new subject or stage and add a line for it in `index.html`. The page builds its unit list from the banks.
+Each file in `banks/` holds units. Edit one, or copy it for a new subject or stage and add a line for it in `index.html`. The page builds its unit list from the banks, with a button for each stage.
 
 ```js
 unit({ id: 's5-acids', stage: 5, branch: 'Chemistry', title: 'Acids, bases and pH', page: 'chemistry/acids-and-bases/', cards: [

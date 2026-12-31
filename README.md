@@ -4,7 +4,7 @@ Classroom tools for teachers, in plain HTML and JavaScript. No accounts, no serv
 
 | Folder | What it does |
 | --- | --- |
-| `lesson-starter/` | Revision flip cards for the start of a lesson, picked by unit. Questions are saved in `banks/`. |
+| `lesson-starter/` | Science revision flip cards for the start of a lesson, picked by unit. Questions are saved in `banks/`. |
 | `seating-planner/` | Arrange a room, set seating rules and shuffle a plan. Also a roll and a student picker. |
 | `class-sorter/` | Sort a year group into classes, or a class into groups, with avoid and pair codes. Includes a demo list. |
 | `maths-warmup/` | Three rounds of quick mental maths, shown one instruction at a time, with a reveal for each answer. |
