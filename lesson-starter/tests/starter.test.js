@@ -12,7 +12,7 @@ for (const u of L.units) {
   for (const c of u.cards) for (let i = 0; i < (c.kind === 'calc' ? 200 : 1); i++) {
     const { q, a } = L.deal(c, L.dice()), all = [q, ...a].join(' '), text = all.replace(/<[^>]*>/g, ' '); made++;
     assert(q && a.length && a.every(Boolean), `${c.id}: empty part`);
-    assert(!/undefined|NaN|Infinity|\[object|\d\.\d{4,}|--|−−/.test(text), `${c.id}: ${text}`);
+    assert(!/undefined|\bNaN\b|Infinity|\[object|\d\.\d{4,}|--|−−/.test(text), `${c.id}: ${text}`);
     for (const t of ['b', 'span', 'sub', 'small', 'i', 'table']) assert.equal((all.match(new RegExp(`<${t}[ >]`, 'g')) || []).length, (all.match(new RegExp(`</${t}>`, 'g')) || []).length, `${c.id}: <${t}> not closed`);
     // Sums written out in full, such as "14 + 9 = 23", must be right.
     const plain = all.replace(/<span class="frac"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, '($1) ÷ ($2)').replace(/<[^>]*>|\u202f/g, '');
@@ -25,7 +25,7 @@ for (const u of L.units) {
 
 // Equations balance
 const count = side => { const n = {}; for (const t of side.split(' + ')) { const [, k, f] = t.match(/^(\d*)(.+)$/); const flat = f.replace(/\(([^)]+)\)(\d+)/g, (_, g, m) => g.repeat(m)); for (const [, e, s] of flat.matchAll(/([A-Z][a-z]?)(\d*)/g)) n[e] = (n[e] || 0) + (+k || 1) * (+s || 1); } return n; };
-for (const [raw, done] of L.units.find(u => u.id === 's5-reactions').equations) {
+for (const [raw, done] of L.units.flatMap(u => u.equations || [])) {
   const [l, r] = done.split(' → '); assert.deepEqual(count(l), count(r), done);
   const [x, y] = raw.split(' → '); assert.notDeepEqual(count(x), count(y), raw + ' is already balanced');
   assert.equal(done.replace(/(^| )\d+(?=[A-Z(])/g, '$1'), raw);
