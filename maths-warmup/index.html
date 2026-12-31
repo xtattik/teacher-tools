@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maths Warm-up</title>
+<meta name="description" content="Three quick rounds of mental maths for the start of a lesson. Instructions appear one at a time and get faster each round.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Maths Warm-up</h1>
+  <nav id="rounds" aria-label="Rounds"></nav>
+  <button class="quiet" id="full" type="button">Full screen</button>
+</header>
+<main id="stage">
+  <div id="words" aria-live="polite"></div>
+  <ol id="working" hidden></ol>
+</main>
+<footer>
+  <div id="buttons">
+    <button id="again" type="button">Play it again</button>
+    <button id="show" type="button">Show the steps</button>
+    <button id="go" class="main" type="button"></button>
+  </div>
+  <div id="settings">
+    <label>Speed <select id="pace"><option value="1.5">Slower</option><option value="1">Normal</option><option value="0.75">Faster</option></select></label>
+    <label><input type="checkbox" id="square"> Include “square it”</label>
+    <button class="quiet" id="fresh" type="button">New warm-up</button>
+  </div>
+</footer>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

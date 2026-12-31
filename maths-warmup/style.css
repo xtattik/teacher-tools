@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { height: 100%; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font: 18px/1.4 "Segoe UI", Roboto, system-ui, sans-serif; background: #2a2156; color: #fff; }
+button, select, input { font: inherit; color: inherit; } button { cursor: pointer; }
+:focus-visible { outline: 3px solid #ffb000; outline-offset: 3px; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding: 14px 24px; }
+h1 { margin: 0; font-size: 1.2rem; font-weight: 600; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 auto; }
+nav button { background: none; border: 2px solid #8174c4; border-radius: 99px; padding: 5px 18px; }
+nav button[aria-current=true] { background: #fff; border-color: #fff; color: #2a2156; font-weight: 700; }
+nav button:hover:not([aria-current=true]):not(:disabled) { background: #4a3a8c; } nav button:disabled { cursor: default; }
+.quiet { background: none; border: 0; padding: 6px 4px; text-decoration: underline; text-underline-offset: 3px; }
+main { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 24px; text-align: center; }
+/* Each instruction sits in the same grid cell, so the old one can fade while the new one arrives. */
+#words { display: grid; place-items: center; width: 100%; }
+#words > * { grid-area: 1 / 1; margin: 0; font-size: clamp(2.8rem, 11vw, 26vh); font-weight: 700; line-height: 1.1; }
+#words .answer { font-size: clamp(6rem, 24vw, 46vh); color: #ffd166; line-height: 1; }
+#words.withsteps .answer { font-size: clamp(4rem, 12vw, 24vh); }
+#words .quietly { font-size: clamp(2rem, 6vw, 14vh); font-weight: 600; }
+#working { list-style: none; margin: 3vh 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 1300px; }
+#working li { background: #4a3a8c; border-radius: 10px; padding: 8px 16px; font-size: clamp(1rem, 1.7vw, 1.6rem); }
+#working b { display: block; font-size: 1.4em; color: #ffd166; }
+footer { padding: 16px 24px 20px; }
+#buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; min-height: 64px; }
+#buttons button { border: 2px solid #8174c4; background: none; border-radius: 12px; padding: 10px 24px; font-size: 1.2rem; font-weight: 600; } #buttons button:hover { background: #4a3a8c; }
+#buttons .main { background: #ffd166; border-color: #ffd166; color: #2a2156; padding: 10px 44px; font-size: 1.4rem; } #buttons .main:hover { background: #ffe09a; }
+#settings { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 28px; margin-top: 14px; min-height: 40px; }
+#settings select { background: #4a3a8c; border: 1px solid #8174c4; border-radius: 8px; padding: 5px 8px; margin-left: 6px; }
+#settings input { width: 18px; height: 18px; accent-color: #ffd166; vertical-align: -3px; margin-right: 5px; }
+body.playing #settings, body.playing #full { visibility: hidden; }
