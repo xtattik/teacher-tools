@@ -5,8 +5,8 @@ Three rounds of quick mental maths for the start of a lesson. Students need pen 
 | Round | Steps after the start number | Seconds per step (Normal) | Biggest running total |
 | --- | --- | --- | --- |
 | 1 | 4 to 5 | 3 | 100 |
-| 2 | 6 to 7 | 2.2 | 144 |
-| 3 | 8 to 10 | 1.5 | 200 |
+| 2 | 6 to 7 | 1.9 | 144 |
+| 3 | 8 to 10 | 1.2 | 200 |
 
 These numbers are in `ROUNDS` at the top of `engine.js`. "Slower", "Faster" and "Crazy" multiply the time by 1.5, 0.75 and 0.6.
 
