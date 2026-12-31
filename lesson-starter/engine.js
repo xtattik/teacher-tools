@@ -66,6 +66,36 @@
       `<rect class="box" x="135" y="14" width="50" height="36" rx="4"/><path class="arrow" d="M135 32H${135 - l + 8}M185 32H${185 + r - 8}"/><path class="head" d="M${135 - l} 32l12 -7v14zM${185 + r} 32l-12 -7v14z"/><text x="${135 - l / 2}" y="20" text-anchor="middle">${num(left)} N</text><text x="${185 + r / 2}" y="20" text-anchor="middle">${num(right)} N</text>`);
   }
 
+  // Electron shells: shells([2, 8, 1]) draws sodium. Electrons sit in pairs from the top.
+  function shells(config, label = '') {
+    const c = 95, R = i => 30 + i * 20;
+    let s = `<circle class="dot" cx="${c}" cy="${c}" r="13"/>`;
+    config.forEach((n, i) => {
+      s += `<circle class="axis" cx="${c}" cy="${c}" r="${R(i)}"/>`;
+      for (let k = 0; k < n; k++) {
+        const side = k % 4 * 90 - 90, a = (side + (n > 4 && i ? (k < 4 ? -9 : 9) * 2 / (1 + i * 0.4) : 0)) * Math.PI / 180, b = !i && k ? Math.PI / 2 : a;
+        s += `<circle class="head" cx="${(c + R(i) * Math.cos(b)).toFixed(1)}" cy="${(c + R(i) * Math.sin(b)).toFixed(1)}" r="5"/>`;
+      }
+    });
+    return svg(190, 190, 8.5, `An atom with ${config.join(', ')} electrons in its shells`, s + (label && `<text x="${c}" y="${c + 5}" text-anchor="middle">${label}</text>`));
+  }
+  // Structural formula of a straight-chain alkane with n carbons.
+  function alkane(n) {
+    const x = i => 50 + i * 40, W = 60 + n * 40, t = (a, b, c) => `<text x="${a}" y="${b + 5}" text-anchor="middle">${c}</text>`;
+    let s = `<path class="axis" d="M22 60H${x(0) - 9}M${x(n - 1) + 9} 60H${W - 22}"/>` + t(14, 60, 'H') + t(W - 14, 60, 'H');
+    for (let i = 0; i < n; i++) s += `<path class="axis" d="M${x(i)} 24V50M${x(i)} 71V96${i ? `M${x(i - 1) + 9} 60H${x(i) - 9}` : ''}"/>` + t(x(i), 60, 'C') + t(x(i), 14, 'H') + t(x(i), 106, 'H');
+    return svg(W, 120, Math.min(15, W / 18), `Structural formula of a chain of ${n} carbon atoms with hydrogens around it`, s);
+  }
+  // Absorption spectra, one strip per row: spectra([['Star', [410, 434]], ...]). Lines are wavelengths in nm.
+  function spectra(rows) {
+    const x = nm => 70 + (nm - 390) / 300 * 240, stops = [[0, '#6a3fd0'], [22, '#3b62f0'], [38, '#1fb8d8'], [50, '#35c04a'], [64, '#f2e035'], [76, '#ff9226'], [100, '#e02b20']];
+    let s = `<defs><linearGradient id="rainbow">${stops.map(([o, c]) => `<stop offset="${o}%" stop-color="${c}"/>`).join('')}</linearGradient></defs>`;
+    rows.forEach(([name, lines], i) => { const y = 4 + i * 30; s += `<text x="64" y="${y + 16}" text-anchor="end">${name}</text><rect x="70" y="${y}" width="240" height="23" fill="url(#rainbow)"/><path d="${lines.map(l => `M${x(l).toFixed(1)} ${y}v23`).join('')}" stroke="#000" stroke-width="3"/>`; });
+    return svg(315, 4 + rows.length * 30, 15, 'Spectra with dark lines. ' + rows.map(([n, l]) => `${n}: ${l.join(', ')} nm`).join('. '), s);
+  }
+  // Nuclear symbol: nuclide(14, 6, 'C') puts 14 above 6, in front of C.
+  const nuclide = (mass, z, symbol) => `<span class="nuc"><span class="nums"><span>${num(mass)}</span><span>${num(z)}</span></span>${symbol}</span>`;
+
   // --- Picking cards ---
   function dice(rand = Math.random) {
     const r = {
@@ -120,7 +150,7 @@
     return { ...deal(c, r), role: old.role };
   }
 
-  const api = { units, unit, KINDS, BRANCHES, recall, explain, calc, num, round, frac, table, cross, offspring, punnett, graph, dots, wave, forces, dice, deal, split, starter, swap };
+  const api = { units, unit, KINDS, BRANCHES, recall, explain, calc, num, round, frac, table, cross, offspring, punnett, graph, dots, wave, forces, shells, alkane, spectra, nuclide, dice, deal, split, starter, swap };
   root.STARTER = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -9,6 +9,8 @@ main { max-width: 1320px; margin: 0 auto; padding: 18px 20px 30px; }
 /* Unit picker */
 #units { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; align-items: start; }
 .branch { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; } .branch h2 { background: var(--c); color: #fff; font-size: 1.1rem; padding: 8px 14px; }
+/* Three branches fill a row, so the fourth goes across the page with its units side by side */
+@media (min-width: 1060px) { .branch:nth-child(4) { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); } .branch:nth-child(4) h2 { grid-column: 1 / -1; } }
 .unit { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 7px 10px 7px 14px; border-top: 1px solid var(--line); } .unit:not([data-on=""]) { background: var(--t); }
 .unit[data-on]:not([data-on=""]) .name { font-weight: 600; } .name a { font-size: .85rem; font-weight: 400; color: var(--c); margin-left: 4px; }
 .seg { display: inline-flex; flex: none; } .seg button { border: 1px solid #b9b3d3; background: #fff; padding: 6px 12px; min-height: 38px; margin-left: -1px; } .seg button:first-child { border-radius: 8px 0 0 8px; margin: 0; } .seg button:last-child { border-radius: 0 8px 8px 0; } .seg button:only-child { border-radius: 8px; }
@@ -36,3 +38,4 @@ main { max-width: 1320px; margin: 0 auto; padding: 18px 20px 30px; }
 @media (max-width: 760px) { main { padding: 12px 10px 24px; } .bar { position: static; } .hint { display: none; } #board { height: auto; min-height: 100vh; } #cards { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 300px; } #cards .card { grid-column: auto; } .go { flex-wrap: wrap; } }
 @media (max-width: 400px) { .unit { flex-wrap: wrap; } #kinds button { padding: 6px 8px; } #units { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .flip { transition: none; } }
+.nuc { display: inline-flex; align-items: center; vertical-align: middle; margin: 0 .1em; } .nums { display: flex; flex-direction: column; text-align: right; font-size: .62em; line-height: 1.1; margin-right: .1em; } .text sub, .text sup { line-height: 0; }
