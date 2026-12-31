@@ -20,6 +20,6 @@ unit({ id: 's5-acids', stage: 5, branch: 'Chemistry', title: 'Acids, bases and p
 - `r.int(low, high, step)` and `r.pick([...])` choose the numbers. Start from a neat answer and work backwards.
 - `num(x)` tidies a number, `frac(top, bottom)` draws a fraction. `graph`, `dots`, `wave`, `forces`, `punnett`, `shells`, `alkane` and `spectra` draw pictures (see `engine.js`). `nuclide(14, 6, 'C')` writes a nuclear symbol.
 - `page` is the unit's address on the science site. For a new stage, add its site to `SITES` in `app.js`.
-- Aim for at least 12 cards in a unit, with some of each type. Keep answers to two or three short lines so they can be read from the back of the room.
+- Aim for 35 to 40 cards in a unit, with some of each type (the test needs at least 12). Add new cards at the end of the unit, because a card's position is its id. The student flash cards in `classroom-sims/flash-cards/` use copies of these banks, so run its `sync-cards.js` after a change. Keep answers to two or three short lines so they can be read from the back of the room.
 
 Then run `node lesson-starter/tests/starter.test.js`. It makes every question, checks the sums it can read and checks that the equations in a unit's `equations` list balance.
