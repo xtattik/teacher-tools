@@ -1,0 +1,25 @@
+# Lesson Starter
+
+A five to ten minute revision starter. Choose **Focus** for the unit you are teaching and **Review** for earlier ones, then show 2 to 6 cards. Click a card (or press its number) to flip it to a short worked solution.
+
+- No AI, server or internet lookups. The questions are saved in `banks/`. "Work it out" cards make new numbers each time.
+- The page remembers your last choices and which cards it has shown, in your browser only. It goes through a unit's cards before it repeats one.
+
+## Add or change questions
+
+Each file in `banks/` holds units. Edit one, or copy it for a new subject or stage and add a line for it in `index.html`. The page builds its unit list from the banks.
+
+```js
+unit({ id: 's5-acids', stage: 5, branch: 'Chemistry', title: 'Acids, bases and pH', page: 'chemistry/acids-and-bases/', cards: [
+  recall('What pH is neutral?', '<b>7</b>'),
+  explain('Why ...?', 'First line of the solution.', 'Second line.'),
+  calc(r => { const m = r.int(2, 9), a = r.int(2, 5); return [`Find the force on ${m} kg at ${a} m/s².`, `F = ${m} × ${a}`, `<b>${m * a} N</b>`]; })
+] });
+```
+
+- `r.int(low, high, step)` and `r.pick([...])` choose the numbers. Start from a neat answer and work backwards.
+- `num(x)` tidies a number, `frac(top, bottom)` draws a fraction. `graph`, `dots`, `wave`, `forces` and `punnett` draw pictures (see `engine.js`).
+- `page` is the unit's address on the science site. For a new stage, add its site to `SITES` in `app.js`.
+- Aim for at least 12 cards in a unit, with some of each type. Keep answers to two or three short lines so they can be read from the back of the room.
+
+Then run `node lesson-starter/tests/starter.test.js`. It makes every question, checks the sums it can read and checks that equations balance.

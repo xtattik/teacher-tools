@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson Starter</title>
+<meta name="description" content="Pick a topic, add a few review questions from earlier units, and show 2 to 6 flip cards with worked solutions.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="setup">
+  <header><h1>Lesson Starter</h1><p>Pick what you are teaching now, add earlier units for review, and show the cards.</p></header>
+  <main>
+    <div id="units"></div>
+    <section class="bar" aria-label="Your starter">
+      <div class="field"><span id="nLabel">Cards</span><div class="seg" id="count" role="group" aria-labelledby="nLabel"></div></div>
+      <div class="field" id="reviewField"><span id="rLabel">How many are review?</span><div class="seg" id="reviewCount" role="group" aria-labelledby="rLabel"></div></div>
+      <div class="field"><span id="kLabel">Question types</span><div class="seg" id="kinds" role="group" aria-labelledby="kLabel"></div></div>
+      <div class="go"><p id="summary" role="status"></p><button class="main" id="show">Show cards</button></div>
+    </section>
+  </main>
+</div>
+<div id="board" hidden>
+  <div class="tools"><button id="back">← Choose units</button><span class="hint">Click a card to flip it, or press its number</span><button id="all">Show all answers</button><button id="again">New cards</button><button id="full">Full screen</button></div>
+  <div id="cards"></div>
+</div>
+<script src="engine.js"></script>
+<!-- Question banks: add a line here for each new file in banks/ -->
+<script src="banks/s5-biology.js"></script>
+<script src="banks/s5-chemistry.js"></script>
+<script src="banks/s5-physics.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
