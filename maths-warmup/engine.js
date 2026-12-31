@@ -4,8 +4,8 @@
   // steps = how many instructions after "Start with", beat = seconds each one is on screen, cap = biggest running total
   const ROUNDS = [
     { steps: [4, 5], beat: 3, cap: 100 },
-    { steps: [6, 7], beat: 2.2, cap: 144 },
-    { steps: [8, 10], beat: 1.5, cap: 200 }
+    { steps: [6, 7], beat: 1.9, cap: 144 },
+    { steps: [8, 10], beat: 1.2, cap: 200 }
   ];
   const between = (a, b, rnd) => a + Math.floor(rnd() * (b - a + 1));
   const pick = (list, rnd) => list[Math.floor(rnd() * list.length)];
