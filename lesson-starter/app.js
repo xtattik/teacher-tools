@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const L = window.STARTER, $ = id => document.getElementById(id), KEY = 'lesson-starter';
-  const SITES = { 4: 'https://stage-4-science-help.xtattik.workers.dev/', 5: 'https://stage-5-science-help.xtattik.workers.dev/' };
+  const SITES = { 4: 'https://stage-4-science-help.xtattik.workers.dev/', 5: 'https://stage-5-science-help.xtattik.workers.dev/', 6: 'https://senior-science-website.pages.dev/' };
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
   // roles: unit id -> 'focus' or 'review'. seen: ids of cards shown lately, newest last.
@@ -19,8 +19,8 @@
 
   // --- Unit picker ---
   function drawUnits() {
-    const here = L.units.filter(u => u.stage === state.stage), branches = L.BRANCHES.filter(b => here.some(u => u.branch === b));
-    $('units').innerHTML = branches.map(b => `<section class="branch ${b.toLowerCase().split(' ')[0]}"><h2>${b}</h2>` + here.filter(u => u.branch === b).map(u =>
+    const here = L.units.filter(u => u.stage === state.stage), groups = L.groups(here);
+    $('units').innerHTML = groups.map(([title, list]) => `<section class="branch ${list[0].branch.toLowerCase().split(' ')[0]}"><h2>${title}</h2>` + list.map(u =>
       `<div class="unit" data-unit="${u.id}"><div class="name">${esc(u.title)} <a href="${SITES[u.stage]}${u.page}" target="_blank" rel="noopener" aria-label="Open the Stage ${u.stage} notes on ${esc(u.title)}">notes</a></div><div class="seg">` +
       ['focus', 'review'].map(r => `<button data-role="${r}" aria-label="${r === 'focus' ? 'Focus' : 'Review'}: ${esc(u.title)}">${r === 'focus' ? 'Focus' : 'Review'}</button>`).join('') + '</div></div>').join('') + '</section>').join('');
   }
