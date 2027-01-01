@@ -3,24 +3,48 @@ const fs = require('fs'), path = require('path'), assert = require('assert'), di
 const L = require('../engine.js'), html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
 for (const f of fs.readdirSync(path.join(dir, 'banks'))) { assert(html.includes(`banks/${f}"`), `index.html does not load banks/${f}`); require('../banks/' + f); }
 
+// Reads a sum from a Stage 6 card, such as "√(2 × 3 × 10⁸ ÷ 4)", and works it out. Gives null if it isn't a plain sum.
+const js = s => s.replace(/<\/?b>|\u202f/g, '').replace(/(\d) × 10<sup>(−?\d+)<\/sup>/g, (_, d, e) => `${d}e${e.replace('−', '-')}`).replace(/ 10<sup>(−?\d+)<\/sup>/g, (_, e) => ` 1e${e.replace('−', '-')}`)
+  .replace(/<sup>(\d+)<\/sup>/g, '**$1').replace(/<span class="frac"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, '(($1)/($2))')
+  .replace(/(sin|cos|tan) (\d[\d.]*)°/g, 'L.$1($2)').replace(/(sin|tan)⁻¹\(/g, 'L.a$1(').replace(/√\(/g, 'Math.sqrt(').replace(/½/g, '0.5').replace(/(\d)π/g, '$1*π').replace(/π/g, 'Math.PI')
+  .replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/');
+function work(s) {
+  const x = js(s).trim();
+  if (!/\d/.test(x) || !/^[-\d.e+*/() ]+$/.test(x.replace(/L\.a?(sin|cos|tan)|Math\.(sqrt|PI)/g, ''))) return null;
+  try { return (0, eval)(`(L) => ${x}`)(L); } catch (e) { return null; }
+}
+// Each side of "sum = answer" must agree, to the figures shown.
+function checkSums(line, id) {
+  let n = 0; const sides = line.replace(/<svg.*?<\/svg>/g, '').split(' = ');
+  for (let i = 1; i < sides.length; i++) {
+    const left = sides[i - 1].split(/: |, |[.;] |\bso |<b>(?=\d)/).pop(), m = sides[i].replace(/<\/?b>|\u202f/g, '').match(/^−?\d[\d.]*( × 10<sup>−?\d+<\/sup>)?/), v = work(left);
+    if (!m || v === null || /^[\d.e+ -]+$/.test(js(left)) && !/ [-+] /.test(js(left))) continue;
+    const shown = m[0].replace(/\.$/, ''), ans = work(shown), digits = shown.split(' ')[0], step = Math.abs(ans / Number(digits.replace('−', '-')) || 1) * 10 ** -(digits.split('.')[1] || '').length;
+    const whole = !digits.includes('.') && ans >= 1000 ? Math.abs(ans) * 0.006 : 0; n++; // 15 300 is rounded to 3 figures
+    assert(Math.abs(v - ans) <= Math.max(step * 0.51, whole), `${id}: ${line} (really ${v})`);
+  }
+  return n;
+}
+
 // Every card, 200 times for the ones with random numbers
-let made = 0, sums = 0;
+let made = 0, sums = 0; const unread = [];
 for (const u of L.units) {
   assert(L.BRANCHES.includes(u.branch) && u.title && u.page.endsWith('/'), u.id);
   assert(u.cards.length >= 12, `${u.id} has only ${u.cards.length} cards`);
   for (const k of Object.keys(L.KINDS)) assert(u.cards.some(c => c.kind === k), `${u.id} has no ${k} cards`);
-  for (const c of u.cards) for (let i = 0; i < (c.kind === 'calc' ? 200 : 1); i++) {
-    const { q, a } = L.deal(c, L.dice()), all = [q, ...a].join(' '), text = all.replace(/<[^>]*>/g, ' '); made++;
+  for (const c of u.cards) { let read = 0; for (let i = 0; i < (c.kind === 'calc' ? 200 : 1); i++) {
+    const card = L.deal(c, L.dice()), q = card.q.replace(/\u00a0/g, ' '), a = card.a.map(x => x.replace(/\u00a0/g, ' ')), all = [q, ...a].join(' '), text = all.replace(/<[^>]*>/g, ' '); made++;
     assert(q && a.length && a.every(Boolean), `${c.id}: empty part`);
-    assert(!/undefined|\bNaN\b|Infinity|\[object|\d\.\d{4,}|--|−−/.test(text), `${c.id}: ${text}`);
-    for (const t of ['b', 'span', 'sub', 'small', 'i', 'table']) assert.equal((all.match(new RegExp(`<${t}[ >]`, 'g')) || []).length, (all.match(new RegExp(`</${t}>`, 'g')) || []).length, `${c.id}: <${t}> not closed`);
+    assert(!(u.stage === 6 ? /\d\.\d{6,}/ : /\d\.\d{4,}/).test(text) && !/undefined|\bNaN\b|Infinity|\[object|--|−−/.test(text), `${c.id}: ${text}`);
+    for (const t of ['b', 'span', 'sub', 'sup', 'small', 'i', 'table']) assert.equal((all.match(new RegExp(`<${t}[ >]`, 'g')) || []).length, (all.match(new RegExp(`</${t}>`, 'g')) || []).length, `${c.id}: <${t}> not closed`);
+    if (u.stage === 6) { for (const line of a) { const n = checkSums(line, c.id); sums += n; read += n; } continue; }
     // Sums written out in full, such as "14 + 9 = 23", must be right.
     const plain = all.replace(/<span class="frac"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, '($1) ÷ ($2)').replace(/<[^>]*>|\u202f/g, '');
     for (const [m, sum, unit, ans] of plain.matchAll(/((?:\(*\d[\d.]*\)*)(?: [+−×÷] \(*\d[\d.]*\)*)+)( [^\s=\d]+)? = \$?(−?\d[\d.]*)/g)) {
       const v = eval(sum.replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/')); sums++;
       assert(Math.abs(v - Number(ans.replace('−', '-').replace(/\.$/, ''))) < 0.006, `${c.id}: ${m}`);
     }
-  }
+  } if (u.stage === 6 && c.kind === 'calc' && !read) unread.push(c.id); }
 }
 
 // Equations balance
@@ -50,3 +74,4 @@ let seen = []; const rounds = Math.floor(gen.cards.length / 4);
 for (let i = 0; i < rounds; i++) seen.push(...L.starter({ n: 4, focus: [gen], review: [], reviewCards: 0, kinds, seen }).map(c => c.id));
 assert.equal(new Set(seen).size, rounds * 4);
 console.log(`OK: ${L.units.length} units, ${L.units.reduce((n, u) => n + u.cards.length, 0)} cards, ${made} questions made, ${sums} sums checked`);
+if (process.argv.includes('--unread')) console.log('No sum the test can read in: ' + unread.join(' '));

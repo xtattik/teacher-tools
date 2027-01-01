@@ -2,26 +2,26 @@
 (function () {
   'use strict';
   const L = window.STARTER, $ = id => document.getElementById(id), KEY = 'lesson-starter';
-  const SITES = { 4: 'https://stage-4-science-help.xtattik.workers.dev/', 5: 'https://stage-5-science-help.xtattik.workers.dev/' };
+  const SITES = { 4: 'https://stage-4-science-help.xtattik.workers.dev/', 5: 'https://stage-5-science-help.xtattik.workers.dev/', 6: 'https://senior-science-website.pages.dev/' };
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
   // roles: unit id -> 'focus' or 'review'. seen: ids of cards shown lately, newest last.
   let state = { roles: {}, n: 4, review: 1, kinds: Object.keys(L.KINDS) }, seen = [], cards = [];
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.state) { Object.assign(state, s.state); seen = s.seen || []; } } catch (e) { /* storage is off: start fresh */ }
   for (const id of Object.keys(state.roles)) if (!L.units.some(u => u.id === id)) delete state.roles[id];
-  const STAGES = [...new Set(L.units.map(u => u.stage))].sort();
-  // Which stage the picker shows. Choices in the other stage are kept.
-  if (!STAGES.includes(state.stage)) { const u = L.units.find(x => state.roles[x.id]); state.stage = u ? u.stage : STAGES[0]; }
+  const COURSES = [...new Set(L.units.map(L.course))].sort();
+  // Which course the picker shows. Choices in the others are kept.
+  if (!COURSES.includes(state.course)) { const u = L.units.find(x => state.roles[x.id]); state.course = u ? L.course(u) : COURSES[0]; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ state, seen })); } catch (e) { /* the page still works */ } };
   const chosen = role => L.units.filter(u => state.roles[u.id] === role);
-  const mixed = () => new Set(L.units.filter(u => state.roles[u.id]).map(u => u.stage)).size > 1;
-  const name = u => (mixed() ? `Stage ${u.stage} ` : '') + esc(u.title);
+  const mixed = () => new Set(L.units.filter(u => state.roles[u.id]).map(L.course)).size > 1;
+  const name = u => (mixed() ? L.course(u) + ': ' : '') + esc(u.title);
 
   // --- Unit picker ---
   function drawUnits() {
-    const here = L.units.filter(u => u.stage === state.stage), branches = L.BRANCHES.filter(b => here.some(u => u.branch === b));
-    $('units').innerHTML = branches.map(b => `<section class="branch ${b.toLowerCase().split(' ')[0]}"><h2>${b}</h2>` + here.filter(u => u.branch === b).map(u =>
-      `<div class="unit" data-unit="${u.id}"><div class="name">${esc(u.title)} <a href="${SITES[u.stage]}${u.page}" target="_blank" rel="noopener" aria-label="Open the Stage ${u.stage} notes on ${esc(u.title)}">notes</a></div><div class="seg">` +
+    const here = L.units.filter(u => L.course(u) === state.course), groups = L.groups(here);
+    $('units').innerHTML = groups.map(([title, list]) => `<section class="branch ${list[0].branch.toLowerCase().split(' ')[0]}"><h2>${title}</h2>` + list.map(u =>
+      `<div class="unit" data-unit="${u.id}"><div class="name">${esc(u.title)} <a href="${SITES[u.stage]}${u.page}" target="_blank" rel="noopener" aria-label="Open the ${L.course(u)} notes on ${esc(u.title)}">notes</a></div><div class="seg">` +
       ['focus', 'review'].map(r => `<button data-role="${r}" aria-label="${r === 'focus' ? 'Focus' : 'Review'}: ${esc(u.title)}">${r === 'focus' ? 'Focus' : 'Review'}</button>`).join('') + '</div></div>').join('') + '</section>').join('');
   }
   const seg = (el, list, on) => { el.innerHTML = list.map(([v, t]) => `<button data-v="${v}" aria-pressed="${on(v)}">${t}</button>`).join(''); };
@@ -32,7 +32,7 @@
       const role = state.roles[el.dataset.unit]; el.dataset.on = role || '';
       el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.role === role));
     });
-    seg($('stages'), STAGES.map(v => { const n = L.units.filter(u => u.stage === v && state.roles[u.id]).length; return [v, `Stage ${v}` + (n ? ` <small>${n} chosen</small>` : '')]; }), v => v === state.stage);
+    seg($('stages'), COURSES.map(v => { const n = L.units.filter(u => L.course(u) === v && state.roles[u.id]).length; return [v, v + (n ? ` <small>${n} chosen</small>` : '')]; }), v => v === state.course);
     $('clear').hidden = !focus.length && !review.length;
     seg($('count'), [2, 3, 4, 5, 6].map(v => [v, v]), v => v === state.n);
     $('reviewField').hidden = !(focus.length && review.length);
@@ -53,7 +53,7 @@
   });
   // Redrawing the buttons drops keyboard focus, so put it back on the same choice.
   const onSeg = (id, act) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; act(b.dataset.v); refresh(); const same = $(id).querySelector(`[data-v="${b.dataset.v}"]`); if (same) same.focus(); });
-  onSeg('stages', v => { state.stage = +v; drawUnits(); });
+  onSeg('stages', v => { state.course = v; drawUnits(); });
   $('clear').addEventListener('click', () => { state.roles = {}; refresh(); $('stages').querySelector('[aria-pressed=true]').focus(); });
   onSeg('count', v => { state.n = +v; });
   onSeg('reviewCount', v => { state.review = +v; });
