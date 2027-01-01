@@ -5,19 +5,19 @@ for (const f of fs.readdirSync(path.join(dir, 'banks'))) { assert(html.includes(
 
 // Reads a sum from a Stage 6 card, such as "√(2 × 3 × 10⁸ ÷ 4)", and works it out. Gives null if it isn't a plain sum.
 const js = s => s.replace(/<\/?b>|\u202f/g, '').replace(/(\d) × 10<sup>(−?\d+)<\/sup>/g, (_, d, e) => `${d}e${e.replace('−', '-')}`).replace(/ 10<sup>(−?\d+)<\/sup>/g, (_, e) => ` 1e${e.replace('−', '-')}`)
-  .replace(/<sup>(\d+)<\/sup>/g, '**$1').replace(/<span class="frac"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, '(($1)/($2))')
-  .replace(/(sin|cos|tan) (\d[\d.]*)°/g, 'L.$1($2)').replace(/(sin|tan)⁻¹\(/g, 'L.a$1(').replace(/√\(/g, 'Math.sqrt(').replace(/½/g, '0.5').replace(/(\d)π/g, '$1*π').replace(/π/g, 'Math.PI')
+  .replace(/<sup>(\d+)<\/sup>/g, '**$1').replace(/<sup>(−[\d.]+)<\/sup>/g, '**($1)').replace(/<span class="frac"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, '(($1)/($2))')
+  .replace(/(sin|cos|tan) (\d[\d.]*)°/g, 'L.$1($2)').replace(/(sin|tan)⁻¹\(/g, 'L.a$1(').replace(/√\(/g, 'Math.sqrt(').replace(/∛\(/g, 'Math.cbrt(').replace(/\blog\(/g, 'Math.log10(').replace(/½/g, '0.5').replace(/(\d)π/g, '$1*π').replace(/π/g, 'Math.PI')
   .replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/');
 function work(s) {
   const x = js(s).trim();
-  if (!/\d/.test(x) || !/^[-\d.e+*/() ]+$/.test(x.replace(/L\.a?(sin|cos|tan)|Math\.(sqrt|PI)/g, ''))) return null;
+  if (!/\d/.test(x) || !/^[-\d.e+*/() ]+$/.test(x.replace(/L\.a?(sin|cos|tan)|Math\.(sqrt|cbrt|log10|PI)/g, ''))) return null;
   try { return (0, eval)(`(L) => ${x}`)(L); } catch (e) { return null; }
 }
 // Each side of "sum = answer" must agree, to the figures shown.
 function checkSums(line, id) {
   let n = 0; const sides = line.replace(/<svg.*?<\/svg>/g, '').split(' = ');
   for (let i = 1; i < sides.length; i++) {
-    const left = sides[i - 1].split(/: |, |[.;] |\bso |<b>(?=\d)/).pop(), m = sides[i].replace(/<\/?b>|\u202f/g, '').match(/^−?\d[\d.]*( × 10<sup>−?\d+<\/sup>)?/), v = work(left);
+    const left = sides[i - 1].split(/: |, |[.;] |\bso |<b>(?=\d)/).pop(), m = sides[i].replace(/<\/?b>|\u202f/g, '').match(/^[+−]?\d[\d.]*( × 10<sup>−?\d+<\/sup>)?/), v = work(left);
     if (!m || v === null || /^[\d.e+ -]+$/.test(js(left)) && !/ [-+] /.test(js(left))) continue;
     const shown = m[0].replace(/\.$/, ''), ans = work(shown), digits = shown.split(' ')[0], step = Math.abs(ans / Number(digits.replace('−', '-')) || 1) * 10 ** -(digits.split('.')[1] || '').length;
     const whole = !digits.includes('.') && ans >= 1000 ? Math.abs(ans) * 0.006 : 0; n++; // 15 300 is rounded to 3 figures
@@ -26,8 +26,19 @@ function checkSums(line, id) {
   return n;
 }
 
+// Atoms and charge on one side of a chem() equation, such as "Cu<sup>2+</sup> + 2e<sup>−</sup>"
+function atoms(side) {
+  const n = { charge: 0 }, add = (el, k) => { n[el] = (n[el] || 0) + k; };
+  for (const t of side.split(' + ')) {
+    let [, k, f] = t.trim().replace(/\((s|l|g|aq)\)/g, '').match(/^(\d*)(.+)$/); k = +k || 1;
+    f = f.replace(/<sup>(\d*)([+−])<\/sup>/g, (_, c, s) => { n.charge += k * (+c || 1) * (s === '+' ? 1 : -1); return ''; }).replace(/<\/?su[bp]>/g, '');
+    for (let was; was !== f;) { was = f; f = f.replace(/\(([^()]+)\)(\d*)/g, (_, g, m) => g.repeat(+m || 1)); }
+    for (const [, el, s] of f.matchAll(/([A-Z][a-z]?)(\d*)/g)) add(el, k * (+s || 1));
+  }
+  return n;
+}
 // Every card, 200 times for the ones with random numbers
-let made = 0, sums = 0; const unread = [];
+let made = 0, sums = 0, eqs = 0; const unread = [];
 for (const u of L.units) {
   assert(L.BRANCHES.includes(u.branch) && u.title && u.page.endsWith('/'), u.id);
   assert(u.cards.length >= 12, `${u.id} has only ${u.cards.length} cards`);
@@ -37,6 +48,7 @@ for (const u of L.units) {
     assert(q && a.length && a.every(Boolean), `${c.id}: empty part`);
     assert(!(u.stage === 6 ? /\d\.\d{6,}/ : /\d\.\d{4,}/).test(text) && !/undefined|\bNaN\b|Infinity|\[object|--|−−/.test(text), `${c.id}: ${text}`);
     for (const t of ['b', 'span', 'sub', 'sup', 'small', 'i', 'table']) assert.equal((all.match(new RegExp(`<${t}[ >]`, 'g')) || []).length, (all.match(new RegExp(`</${t}>`, 'g')) || []).length, `${c.id}: <${t}> not closed`);
+    for (const [, eq] of all.matchAll(/<span class="eq">(.*?)<\/span>/g)) { const [l, r] = eq.split(/ [→⇌] /).map(atoms); eqs++; try { assert.deepEqual(l, r); } catch (e) { assert(false, `${c.id}: not balanced: ${eq.replace(/<[^>]*>/g, '')}`); } }
     if (u.stage === 6) { for (const line of a) { const n = checkSums(line, c.id); sums += n; read += n; } continue; }
     // Sums written out in full, such as "14 + 9 = 23", must be right.
     const plain = all.replace(/<span class="frac"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g, '($1) ÷ ($2)').replace(/<[^>]*>|\u202f/g, '');
@@ -73,5 +85,5 @@ assert.equal(L.starter({ n: 6, focus: [], review: [chem], reviewCards: 1, kinds 
 let seen = []; const rounds = Math.floor(gen.cards.length / 4);
 for (let i = 0; i < rounds; i++) seen.push(...L.starter({ n: 4, focus: [gen], review: [], reviewCards: 0, kinds, seen }).map(c => c.id));
 assert.equal(new Set(seen).size, rounds * 4);
-console.log(`OK: ${L.units.length} units, ${L.units.reduce((n, u) => n + u.cards.length, 0)} cards, ${made} questions made, ${sums} sums checked`);
+console.log(`OK: ${L.units.length} units, ${L.units.reduce((n, u) => n + u.cards.length, 0)} cards, ${made} questions made, ${sums} sums and ${eqs} equations checked`);
 if (process.argv.includes('--unread')) console.log('No sum the test can read in: ' + unread.join(' '));
