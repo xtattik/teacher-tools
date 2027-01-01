@@ -9,7 +9,7 @@ It covers Stage 4 and Stage 5 science, and Stage 6 Physics (Year 11 and Year 12)
 
 ## Add or change questions
 
-Each file in `banks/` holds units. Edit one, or copy it for a new subject or stage and add a line for it in `index.html`. The page builds its unit list from the banks, with a button for each stage.
+Each file in `banks/` holds units. Edit one, or copy it for a new subject or stage and add a line for it in `index.html`. The page builds its unit list from the banks, with a button for each stage, and one for each Stage 6 subject.
 
 ```js
 unit({ id: 's5-acids', stage: 5, branch: 'Chemistry', title: 'Acids, bases and pH', page: 'chemistry/acids-and-bases/', cards: [
